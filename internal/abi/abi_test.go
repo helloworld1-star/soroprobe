@@ -1,19 +1,59 @@
 package abi_test
 
 import (
-	"context"
 	"encoding/json"
-	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/soroworks/soroprobe/internal/abi"
+	"context"
+	"net/http"
+	"net/http/httptest"
 	"github.com/soroworks/soroprobe/internal/scval"
 )
 
+
+
+func TestSignatureEdgeCases(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		fn   abi.Function
+		want string
+	}{
+		{
+			name: "empty inputs and outputs",
+			fn:   abi.Function{Name: "noop"},
+			want: "fn noop()",
+		},
+		{
+			name: "single input no output",
+			fn: abi.Function{
+				Name:   "ping",
+				Inputs: []abi.Param{{Name: "", Type: scalar("void", "void")}},
+			},
+			want: "fn ping(: void)",
+		},
+		{
+			name: "multiple outputs or complex boundary types",
+			fn: abi.Function{
+				Name:    "get",
+				Outputs: []abi.Type{scalar("u32", "u32"), scalar("string", "String")},
+			},
+			want: "fn get() -> u32",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, tt.fn.Signature())
+		})
+	}
+}
 const contract = "CCLV77FYLRJMBGTILTKVIM76SI6JY56H7KTT47HE26UF4F265UYRDSR4"
 
 func scalar(kind, display string) abi.Type { return abi.Type{Kind: kind, Display: display} }
@@ -430,3 +470,21 @@ func TestJSONRoundTripCase(t *testing.T) {
 		assert.Equal(t, case_.Payload[i], case2.Payload[i])
 	}
 }
+func TestParamJSONRoundTrip(t *testing.T) {
+	t.Parallel()
+
+	p := abi.Param{
+		Name:    "amount",
+		Display: "u64",
+	}
+
+	data, err := json.Marshal(p)
+	require.NoError(t, err)
+
+	var p2 abi.Param
+	err = json.Unmarshal(data, &p2)
+	require.NoError(t, err)
+
+	assert.Equal(t, p, p2)
+}
+
