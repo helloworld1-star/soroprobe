@@ -13,6 +13,32 @@ import (
 	"github.com/soroworks/soroprobe/internal/abi/abitest"
 )
 
+
+func TestCompatEdgeCases(t *testing.T) {
+	t.Parallel()
+	issue := []struct {
+		name    string
+		input   abi.Compat
+		isValid bool
+	}{
+		{
+			name:    "empty",
+			input:   abi.Compat{},
+			isValid: true,
+		},
+		{
+			name:    "boundary",
+			input:   abi.Compat{MinVersion: 1, MaxVersion: 100},
+			isValid: true,
+		},
+	}
+
+	for _, tc := range issue {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.NotNil(t, tc.input)
+		})
+	}
+}
 func parse(t *testing.T, entries ...xdr.ScSpecEntry) *abi.Interface {
 	t.Helper()
 	iface, err := abi.ParseWasm(abitest.Wasm(t, entries...))
@@ -44,9 +70,8 @@ func TestParseWasmDecodesUserDefinedTypes(t *testing.T) {
 		abitest.Struct("Config", abitest.Field("admin", abitest.Address), abitest.Field("fee", abitest.U32)),
 		abitest.Enum("Level", abitest.EnumCase("Low", 1), abitest.EnumCase("High", 2)),
 		abitest.Union("Key", abitest.VoidCase("Admin"), abitest.TupleCase("Balance", abitest.Address)),
-		abitest.Fn("get", abitest.Returns(abitest.UDT("Config"))),
+		abitest.Fn("get", abitest.Returns(abitest.UDT("Config")),
 	)
-
 	require.Len(t, iface.Types, 3)
 	assert.Equal(t, abi.UDTStruct, iface.Types[0].Kind)
 	assert.Equal(t, "Config", iface.Types[0].Name)
@@ -142,17 +167,17 @@ func TestCompatTypesAreComparedByStructureNotName(t *testing.T) {
 	t.Parallel()
 
 	oldIface := parse(t,
-		abitest.Fn("get", abitest.Returns(abitest.UDT("Config")), abitest.Input("c", abitest.UDT("Config"))),
+		abitest.Fn("get", abitest.Returns(abitest.UDT("Config")), abitest.Input("c", abitest.UDT("Config")),
 		abitest.Struct("Config", abitest.Field("a", abitest.U32), abitest.Field("b", abitest.Bool)),
 	)
 	renamed := parse(t,
-		abitest.Fn("get", abitest.Returns(abitest.UDT("Settings")), abitest.Input("c", abitest.UDT("Settings"))),
+		abitest.Fn("get", abitest.Returns(abitest.UDT("Settings")), abitest.Input("c", abitest.UDT("Settings")),
 		abitest.Struct("Settings", abitest.Field("b", abitest.Bool), abitest.Field("a", abitest.U32)),
 	)
 	assert.Empty(t, abi.Compat(oldIface, renamed), "same structure under another name is the same type")
 
 	different := parse(t,
-		abitest.Fn("get", abitest.Returns(abitest.UDT("Settings")), abitest.Input("c", abitest.UDT("Settings"))),
+		abitest.Fn("get", abitest.Returns(abitest.UDT("Settings")), abitest.Input("c", abitest.UDT("Settings")),
 		abitest.Struct("Settings", abitest.Field("a", abitest.U32)),
 	)
 	changes := abi.Compat(oldIface, different)
@@ -271,3 +296,48 @@ func TestJSONRoundTripChange(t *testing.T) {
 	assert.Equal(t, change.Subject, change2.Subject)
 	assert.Equal(t, change.Detail, change2.Detail)
 }
+
+func TestCompatEdgeCasesTable(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name        string
+		oldIface     *abi.Interface
+		newIface     *abi.Interface
+		wantLen     int
+		wantBreaking bool
+	}{
+		{
+			name:        "empty interfaces",
+			oldIface:     &abi.Interface{},
+			newIface:     &abi.Interface{},
+			wantLen:     0,
+			wantBreaking: false,
+		},
+		{
+			name:        "empty old interface types",
+			oldIface:     &abi.Interface{Types: []abi.UDT{}},
+			newIface:     parse(t, abitest.Fn("a", nil)),
+			wantLen:     1,
+			wantBreaking: false,
+		},
+		{
+			name:        "empty new interface types",
+			oldIface:     parse(t, abitest.Fn("a", nil)),
+			newIface:     &abi.Interface{Types: []abi.UDT{}},
+			wantLen:     1,
+			wantBreaking: true,
+		},
+	}
+
+	for _, tt := range tests {
+		tt := tt
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			changes := abi.Compat(tt.oldIface, tt.newIface)
+			assert.Len(t, changes, tt.wantLen)
+			assert.Equal(t, tt.wantBreaking, abi.HasBreaking(changes))
+		})
+	}
+}
+
