@@ -23,3 +23,23 @@ func ExampleParseLogFormat() {
 	// " JSON " -> json
 	// error: unknown log format "yaml" (want text or json)
 }
+
+// ExampleParseLogLevel shows how ParseLogLevel parses log level names
+// into slog.Level values, including default fallback and error handling.
+func ExampleParseLogLevel() {
+	for _, name := range []string{"", "debug", "INFO", "warn", "error", "trace"} {
+		level, err := config.ParseLogLevel(name)
+		if err != nil {
+			fmt.Println("error:", err)
+			continue
+		}
+		fmt.Printf("%q -> %s\n", name, level)
+	}
+	// Output:
+	// "" -> INFO
+	// "debug" -> DEBUG
+	// "INFO" -> INFO
+	// "warn" -> WARN
+	// "error" -> ERROR
+	// error: unknown log level "trace" (want debug, info, warn, or error)
+}

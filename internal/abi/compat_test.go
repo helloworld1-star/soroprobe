@@ -1,7 +1,6 @@
 package abi_test
 
 import (
-	"encoding/json"
 	"strings"
 	"testing"
 
@@ -11,8 +10,31 @@ import (
 
 	"github.com/soroworks/soroprobe/internal/abi"
 	"github.com/soroworks/soroprobe/internal/abi/abitest"
+	"encoding/json"
 )
 
+// TestJSONRoundTripChange tests that a Change struct can be marshaled
+// and unmarshaled round-trip through JSON without losing data.
+func TestJSONRoundTripChange(t *testing.T) {
+	t.Parallel()
+
+	change := abi.Change{
+		Breaking: true,
+		Subject:  "fn transfer",
+		Detail:   "argument 3 (amount) type changed from i128 to u64",
+	}
+
+	data, err := json.Marshal(change)
+	require.NoError(t, err)
+
+	var change2 abi.Change
+	err = json.Unmarshal(data, &change2)
+	require.NoError(t, err)
+
+	assert.Equal(t, change.Breaking, change2.Breaking)
+	assert.Equal(t, change.Subject, change2.Subject)
+	assert.Equal(t, change.Detail, change2.Detail)
+}
 func parse(t *testing.T, entries ...xdr.ScSpecEntry) *abi.Interface {
 	t.Helper()
 	iface, err := abi.ParseWasm(abitest.Wasm(t, entries...))
@@ -249,25 +271,46 @@ func TestParseWasmRejectsAModuleWithoutASpec(t *testing.T) {
 	require.Error(t, err)
 }
 
-// TestJSONRoundTripChange tests that a Change struct can be marshaled
-// and unmarshaled round-trip through JSON without losing data.
-func TestJSONRoundTripChange(t *testing.T) {
+func TestCompatEdgeCasesTable(t *testing.T) {
 	t.Parallel()
 
-	change := abi.Change{
-		Breaking: true,
-		Subject:  "fn transfer",
-		Detail:   "argument 3 (amount) type changed from i128 to u64",
+	tests := []struct {
+		name        string
+		oldIface     *abi.Interface
+		newIface     *abi.Interface
+		wantLen     int
+		wantBreaking bool
+	}{
+		{
+			name:        "empty interfaces",
+			oldIface:     &abi.Interface{},
+			newIface:     &abi.Interface{},
+			wantLen:     0,
+			wantBreaking: false,
+		},
+		{
+			name:        "nil old interface",
+			oldIface:     nil,
+			newIface:     parse(t, abitest.Fn("a", nil)),
+			wantLen:     1,
+			wantBreaking: false,
+		},
+		{
+			name:        "nil new interface",
+			oldIface:     parse(t, abitest.Fn("a", nil)),
+			newIface:     nil,
+			wantLen:     1,
+			wantBreaking: true,
+		},
 	}
 
-	data, err := json.Marshal(change)
-	require.NoError(t, err)
-
-	var change2 abi.Change
-	err = json.Unmarshal(data, &change2)
-	require.NoError(t, err)
-
-	assert.Equal(t, change.Breaking, change2.Breaking)
-	assert.Equal(t, change.Subject, change2.Subject)
-	assert.Equal(t, change.Detail, change2.Detail)
+	for _, tt := range tests {
+		tt := tt
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			changes := abi.Compat(tt.oldIface, tt.newIface)
+			assert.Len(t, changes, tt.wantLen)
+			assert.Equal(t, tt.wantBreaking, abi.HasBreaking(changes))
+		})
+	}
 }
