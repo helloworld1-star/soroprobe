@@ -1,13 +1,15 @@
 package config_test
 
-import "fmt"
-import "github.com/soroworks/soroprobe/internal/config"
+import (
+	"fmt"
 
+	"github.com/soroworks/soroprobe/internal/config"
+)
 
 func ExampleParseLogLevel() {
 	level, err := config.ParseLogLevel("info")
 	if err != nil {
-		fmt.Println("error")
+		fmt.Println("error:", err)
 		return
 	}
 	fmt.Println(level)
