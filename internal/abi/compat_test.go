@@ -45,7 +45,7 @@ func TestParseWasmDecodesUserDefinedTypes(t *testing.T) {
 		abitest.Enum("Level", abitest.EnumCase("Low", 1), abitest.EnumCase("High", 2)),
 		abitest.Union("Key", abitest.VoidCase("Admin"), abitest.TupleCase("Balance", abitest.Address)),
 		abitest.Fn("get", abitest.Returns(abitest.UDT("Config")),
-	)
+	),
 	require.Len(t, iface.Types, 3)
 	assert.Equal(t, abi.UDTStruct, iface.Types[0].Kind)
 	assert.Equal(t, "Config", iface.Types[0].Name)
