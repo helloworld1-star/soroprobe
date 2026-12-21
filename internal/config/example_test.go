@@ -37,6 +37,7 @@ func ExampleDefault() {
 
 // ExampleParseLogLevel shows how ParseLogLevel parses log level names
 // into slog.Level values, including default fallback and error handling.
+// ExampleParseLogLevel demonstrates parsing log level strings.
 func ExampleParseLogLevel() {
 	for _, name := range []string{"", "debug", "INFO", "warn", "error", "trace"} {
 		level, err := config.ParseLogLevel(name)
