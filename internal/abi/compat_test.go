@@ -18,17 +18,17 @@ func TestCompatEdgeCases(t *testing.T) {
 	t.Parallel()
 	issue := []struct {
 		name    string
-		input   abi.Compat
+		input   *abi.Interface
 		isValid bool
 	}{
 		{
 			name:    "empty",
-			input:   abi.Compat{},
+			input:   &abi.Interface{},
 			isValid: true,
 		},
 		{
 			name:    "boundary",
-			input:   abi.Compat{}, // compatibility struct does not have MinVersion/MaxVersion
+			input:   &abi.Interface{},
 			isValid: true,
 		},
 	}
