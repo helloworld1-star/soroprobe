@@ -41,5 +41,5 @@ func ExampleParseLogLevel() {
 	// "INFO" -> INFO
 	// "warn" -> WARN
 	// "error" -> ERROR
-	// error: unknown log level "trace" (want debug, info, warn, or error)
+	// error: unknown log level "trace" (want debug, info, warn or error)
 }
