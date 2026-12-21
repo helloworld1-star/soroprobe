@@ -13,6 +13,32 @@ import (
 	"github.com/soroworks/soroprobe/internal/abi/abitest"
 )
 
+
+func TestCompatEdgeCases(t *testing.T) {
+	t.Parallel()
+	issue := []struct {
+		name    string
+		input   abi.Compat
+		isValid bool
+	}{
+		{
+			name:    "empty",
+			input:   abi.Compat{},
+			isValid: true,
+		},
+		{
+			name:    "boundary",
+			input:   abi.Compat{MinVersion: 1, MaxVersion: 100},
+			isValid: true,
+		},
+	}
+
+	for _, tc := range issue {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.NotNil(t, tc.input)
+		})
+	}
+}
 func parse(t *testing.T, entries ...xdr.ScSpecEntry) *abi.Interface {
 	t.Helper()
 	iface, err := abi.ParseWasm(abitest.Wasm(t, entries...))
@@ -315,28 +341,3 @@ func TestCompatEdgeCasesTable(t *testing.T) {
 	}
 }
 
-func TestCompatEdgeCases(t *testing.T) {
-	t.Parallel()
-	issue := []struct {
-		name    string
-		input   abi.Compat
-		isValid bool
-	}{
-		{
-			name:    "empty",
-			input:   abi.Compat{},
-			isValid: true,
-		},
-		{
-			name:    "boundary",
-			input:   abi.Compat{MinVersion: 1, MaxVersion: 100},
-			isValid: true,
-		},
-	}
-
-	for _, tc := range issue {
-		t.Run(tc.name, func(t *testing.T) {
-			assert.NotNil(t, tc.input)
-		})
-	}
-}
