@@ -143,6 +143,45 @@ func TestSignature(t *testing.T) {
 		setLimit.Signature())
 }
 
+func TestSignatureEdgeCases(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		fn   abi.Function
+		want string
+	}{
+		{
+			name: "empty inputs and outputs",
+			fn:   abi.Function{Name: "noop"},
+			want: "fn noop()",
+		},
+		{
+			name: "single input no output",
+			fn: abi.Function{
+				Name:   "ping",
+				Inputs: []abi.Param{{Name: "", Type: scalar("void", "void")}},
+			},
+			want: "fn ping(: void)",
+		},
+		{
+			name: "multiple outputs or complex boundary types",
+			fn: abi.Function{
+				Name:    "get",
+				Outputs: []abi.Type{scalar("u32", "u32"), scalar("string", "String")},
+			},
+			want: "fn get() -> u32",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, tt.fn.Signature())
+		})
+	}
+}
+
 func TestLookupListsAvailableFunctions(t *testing.T) {
 	t.Parallel()
 	iface := abi.Interface{Functions: []abi.Function{transfer, setLimit}}
