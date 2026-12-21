@@ -28,7 +28,7 @@ func TestCompatEdgeCases(t *testing.T) {
 		},
 		{
 			name:    "boundary",
-			input:   abi.Compat{MinVersion: 1, MaxVersion: 100},
+			input:   abi.Compat{}, // compatibility struct does not have MinVersion/MaxVersion
 			isValid: true,
 		},
 	}
