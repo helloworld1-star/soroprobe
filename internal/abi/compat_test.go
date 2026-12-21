@@ -8,9 +8,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"encoding/json"
+
 	"github.com/soroworks/soroprobe/internal/abi"
 	"github.com/soroworks/soroprobe/internal/abi/abitest"
-	"encoding/json"
 )
 
 // TestJSONRoundTripChange tests that a Change struct can be marshaled
