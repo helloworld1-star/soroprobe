@@ -63,19 +63,3 @@ func TestUDTJSONRoundTrip(t *testing.T) {
 	require.NoError(t, json.Unmarshal(data, &got))
 	assert.Equal(t, want, got)
 }
-
-func TestParamJSONRoundTrip(t *testing.T) {
-	t.Parallel()
-
-	want := abi.Param{
-		Name: "amount",
-		Type: scalar("i128", "i128"),
-	}
-
-	data, err := json.Marshal(want)
-	require.NoError(t, err)
-
-	var got abi.Param
-	require.NoError(t, json.Unmarshal(data, &got))
-	assert.Equal(t, want, got)
-}

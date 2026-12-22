@@ -77,3 +77,31 @@ func ExampleBuildExtendFootprintTx() {
 	// read-only entries: 1
 	// read-write entries: 0
 }
+
+// ExampleDataKey builds the ledger key for a contract data entry.
+func ExampleDataKey() {
+	contract, err := stellar.ParseContractID("CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC")
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	val := xdr.ScVal{Type: xdr.ScValTypeScvVoid}
+	key := stellar.DataKey(contract, val, xdr.ContractDataDurabilityPersistent)
+	fmt.Println(key.Type)
+	// Output:
+	// LedgerEntryTypeContractData
+}
+
+// ExampleEncodeKey encodes a contract's instance ledger key to its base64 XDR form.
+func ExampleEncodeKey() {
+	contract, err := stellar.ParseContractID("CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC")
+	if err != nil {
+		panic(err)
+	}
+	encoded, err := stellar.EncodeKey(stellar.InstanceKey(contract))
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(len(encoded) > 0)
+	// Output: true
+}

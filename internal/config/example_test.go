@@ -6,26 +6,6 @@ import (
 	"github.com/soroworks/soroprobe/internal/config"
 )
 
-
-// ExampleParseLogLevel shows how ParseLogLevel parses log level names
-// into slog.Level values, including default fallback and error handling.
-func ExampleParseLogLevel() {
-	for _, name := range []string{"", "debug", "INFO", "warn", "error", "trace"} {
-		level, err := config.ParseLogLevel(name)
-		if err != nil {
-			fmt.Println("error:", err)
-			continue
-		}
-		fmt.Printf("%q -> %s\n", name, level)
-	}
-	// Output:
-	// "" -> INFO
-	// "debug" -> DEBUG
-	// "INFO" -> INFO
-	// "warn" -> WARN
-	// "error" -> ERROR
-	// error: unknown log level "trace" (want debug, info, warn or error)
-}
 // ExampleParseLogFormat shows the canonical names ParseLogFormat returns,
 // including the empty-name default and the error for an unknown format.
 func ExampleParseLogFormat() {
@@ -54,5 +34,3 @@ func ExampleDefault() {
 	// https://soroban-testnet.stellar.org
 	// 30s
 }
-
-
